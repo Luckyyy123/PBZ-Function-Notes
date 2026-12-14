@@ -1,0 +1,28 @@
+名称	VA	RVA	存储形态	引用指令	说明
+GEngine · 引擎指针	0x14DFE3470	0xDFE3470	UEngine*	0x143FA0DB2 0x143FA3553 0x143FA0F6C	八字节 UEngine* 全局槽。143FA0DB2、143FA3553 取值作 GetWorldFromContextObject 的接收者。两次现场均为 GameEngine。其 +0xC88 为 GameViewport，+0x12E0 为 GameInstance，+0x360 为 AssetManager，+0x2C8 为用户设置。+0x338 GameSingleton 在实机样本中为空。
+GWorld · 当前世界指针	0x14DFE0DA8	0xDFE0DA8	UWorld*	0x1447426E9	八字节 UWorld* 全局槽。1447426E9 在上下文允许回退且未获得世界时读取。现场与 GameEngine.GameViewport +0x78 同一 World，+0x228 指向当前游戏实例。多世界或切图时须按具体上下文复核。
+GUObjectArray · 内嵌对象总表	0x14DE22C50	0xDE22C50	FUObjectArray 内嵌	0x141593F71 0x14166DCD5 0x141677B43 0x141677B58	直接取本地址作为 FUObjectArray 基址，见 141593F71 的 LEA。+0x10 开始为分块表头，+0x18 取块指针表，+0x20 为槽位上界。索引高 16 位选块，低 16 位乘 0x18 定位 FUObjectItem，项目 +8 为 UObject*，+0x10 为序列号。存在空槽和复用。
+GUObjectArray +0x10 · 分块表头与块容量	0x14DE22C60	0xDE22C60	int32	0x14166DD08 0x14166DD0E 0x14166DD11	本版内嵌表头的首个 int32 为最大块数。14166DD08 写入容量，左移 16 位后将最大元素数写入总表 +0x24。+0x14 已分配块数受是否预分配影响。
+GUObjectArray +0x14 · 已分配块数	0x14DE22C64	0xDE22C64	int32	0x14166DE07 0x14166DDAA	int32。14166DE07 在预分配分支写入块数。正常游玩快照中已分配数量小于最大块数。
+GUObjectArray +0x18 · 块指针表	0x14DE22C68	0xDE22C68	FUObjectItem**	0x14166DD3E 0x141677B58 0x141677B5F 0x141677B63	八字节 FUObjectItem**。14166DD3E 写入分配出的指针表。141677B58 读取后用八字节步长取块，每块可容纳 65536 个 0x18 字节条目。
+GUObjectArray +0x20 · NumElements	0x14DE22C70	0xDE22C70	int32	0x141677B41 0x141677B43 0x14165BEDF	int32 槽位数量，作为索引上界。141677B41 排除负数，141677B43 比较本值。区间内仍须检查条目、序列号和对象状态。
+GUObjectArray +0x24 · MaxElements	0x14DE22C74	0xDE22C74	int32	0x14166DD11 0x14166DD53 0x14166DD5A 0x14166DD5F	int32，最大块数左移 16 得出。预分配支路再将其乘以 0x18 作为所有条目的存储大小。
+GUObjectArray +0x28 · 预分配数据	0x14DE22C78	0xDE22C78	FUObjectItem*	0x14166DDB0 0x14166DDFE 0x14166DD4A	gc.PreAllocateUObjectArray 分支在 14166DDB0 记录一整片 FUObjectItem 存储。此值允许为空，实际按索引查找仍经 +0x18 块指针表。
+FNamePool · 名称池本体	0x14DD80AC0	0xDD80AC0	FNamePool 内嵌	0x14144D86F 0x14144D897 0x14144D89C 0x14144472B 0x14144472E	14144D86F 用 LEA 获取内嵌对象。+8 当前块号，+0x10 起为块指针数组。索引高 16 位选块，低 16 位乘 2 为块内偏移。条目头 uint16 右移 6 得长度，位 0 表示宽字符，数据从 +2 开始。
+FNamePool · 延迟初始化标志	0x14DD547A4	0xDD547A4	uint8	0x14144D866 0x14144D880	14144D866 检查此字节。为零时进入 14143C3F0 初始化名称池，随后 14144D880 置一。
+GFrameCounter · 全局帧计数	0x14DD29800	0xDD29800	uint64	0x1440A0103 0x1447B5C2A 0x1447B5C38 0x1447B5C3F	八字节计数值。KismetSystemLibrary.GetFrameCount 在 1440A0103 整体读取。1447B5C2A 读后递增，1447B5C3F 写回，再把同一个值传给回调。
+全局帧计数 · 回调同步副本	0x14DD29808	0xDD29808	uint64	0x1447B5C4A 0x1447B5C50 0x1447B82D3	1447B5C4A 存入刚递增的 GFrameCounter 并于 1447B5C50 取 1447B82D0 回调。后者从捕获数据写本槽。Kismet 查询从 14DD29800 取主值。未仅凭计数相等推断回调的实际执行线程。
+GGameThreadId · 游戏线程 ID	0x14DD29820	0xDD29820	uint32	0x1447BA051 0x1447BA065 0x1414402E3 0x141440384 0x1412EA6EF	32 位线程号。1447BA051 调 GetCurrentThreadId 后写入。1414402E3 在名称分派中对应 GameThread，另有 1412EA6EF 的当前线程比较。ID 随启动变化。
+渲染线程 ID	0x14DD29824	0xDD29824	uint32	0x1432E0F64 0x1432E0F6A 0x1414402EB 0x1414402F3 0x1414403C9	32 位线程号。1432E0F64 调 GetCurrentThreadId，1432E0F6A 写入。1414402EB 比中时采用 14DD1ABC8 的名称，来源是 RenderThread。
+游戏线程 ID 初始化标志	0x14DD2982C	0xDD2982C	uint8	0x1447BA05E 0x1447BA065 0x1447BFC38 0x1447BFC3F	1447BA05E 与 1447BFC38 两个启动分支都先写一，再记录游戏线程号。只能说明启动代码经过此步骤，不表示当前调用者就是游戏线程。
+应用时钟 · 当前时间	0x14DD1EDB0	0xDD1EDB0	double	0x1447545F5 0x14475463F 0x144754654 0x144754C82	double。1447545F5 取前值后转存到 14DD1EDB8。固定步长路径累加当前间隔，常规路径 144754C82 用该值减去参考时刻。该时钟不以当前地图加载为零点。
+应用时钟 · 上一次时间	0x14DD1EDB8	0xDD1EDB8	double	0x1447545F5 0x1447545FC 0x144754CAC	double。1447545FC 保存 14DD1EDB0 的前值。现场稳定取样中当前时间减该值与 14DA44698 对应。常规路径 144754CAC 使用单独的参考时间 14DFE39B8。
+应用时钟 · 固定时间步长	0x14DA44690	0xDA44690	double	0x144754608 0x14475461B 0x14475461F 0x144754622	double 参数。固定步长分支 144754608 加载，经过单精度转换再存入 14DA44698。此处即使有非零值也不能证明固定步长已启用。
+应用时钟 · 本帧 DeltaTime	0x14DA44698	0xDA44698	double	0x144754CB4 0x144754622 0x144754E1A 0x143FA3564	double。常规分支 144754CB4 存当前时刻减参考时间的差值。固定分支 144754622 写入转换后的固定步长，144754E1A 还可限制最大值。World +0x86C 则为单精度世界帧间隔。
+GConfig · 配置缓存指针	0x14DD1F468	0xDD1F468	FConfigCacheIni*	0x14166DBFA 0x14166DC1E 0x14166DC45 0x14166DC06 0x14166DC2D 0x14166DC51	UObjectBaseInit 三次加载同一配置对象，以 Engine 类别和 /Script/Engine.GarbageCollectionSettings 节读取 gc.MaxObjectsNotConsideredByGC、gc.MaxObjectsInGame、gc.PreAllocateUObjectArray。
+GEngineIni · Engine 配置标识	0x14DD49918	0xDD49918	FString 内嵌	0x14166DBE7 0x14166DC0D 0x14166DC19	本地址是传给配置接口的字符串对象首址，14166DBE7 直接取址。现场其中的字符串为 Engine。不能将这个键当作实际磁盘文件路径。
+Slate 应用 · 全局实例指针	0x14DE48500	0xDE48500	Slate 应用指针	0x14395718C 0x14394DB70 0x1439571A0	14395718C 和 14394DB70 加载，用于平台鼠标坐标和拖放查询。现场主虚表 14A7C3550，槽 13 取光标坐标。实例按非 UObject 对待，不能套用 UObject +0x10 的类指针规则。
+IConsoleManager · 控制台管理器指针	0x14DD13B30	0xDD13B30	IConsoleManager*	0x14409E6FF 0x14409E70B 0x14409E710	14409E6FF 读取，空时调用 1412C4AB0 并再次加载。现场主虚表 14A6A7A40，+0xC0 为查变量，+0xC8 为内部对象查找。注意返回变量具有另一张虚表。
+GMalloc · 分配器实例指针	0x14DD49850	0xDD49850	FMalloc*	0x1412E33FD 0x1412E340E 0x1412F0785 0x1412F0799	分配器全局槽。1412E33FD 和 1412F0785 两条包装路径在空值时均调 1412E3480，随后重新读取。现场主虚表 14A6AFA30。分配器实现可随配置变化。
+四种子系统集合的共有虚表	0x14AF824F8	0xAF824F8	虚表		同一只读表首地址见于引擎 +0x11F0、世界 +0x9D8、游戏实例 +0x110、本地玩家 +0x138。集合 +8 精确映射，+0xA8 基类，+0xB0 指回所属对象。
+ReceiveDrawHUD 事件名缓存	0x14DFB87C0	0xDFB87C0	名称缓存		14400F31D 引用该 FName，14400F230 查 UFunction 并以 +0x260 分派。表项保存名称索引和编号。

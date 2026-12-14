@@ -1,0 +1,37 @@
+接收者或结构体	字节偏移	名称或用途	类型或宽度	可信范围	证据
+BranchDataOnMap	0x48	TargetLocation	Vector	既有字段	刷新委托与调用
+MapSubsystem	0x38	存档接口子对象	虚表指针	原生推定，非反射字段名	14650DCD8 / 1440FFB00
+MapSubsystem	0xF0	EndedLockObjectIDs	标识字符串集合	原生推定	1468f72a0 1468e34c0
+MapSubsystem	0x140	ProximityLockActorEntries	TArray<ProximityEntry>	原生推定	146900d80 1468f6270
+MapSubsystem	0x150	ProximityTimerHandle	uint64	原生推定	146900d80 1468f6270
+MapSubsystem	0x158	接近距离缓存	4 字节，来源为 float	原生推定，非反射字段名	1468EE170 / PBZMapLockConfig+0x30
+MapSubsystem	0x208	关卡到地图候选名索引	TMap<FName, TArray<FName>> 推定	原生推定，非反射字段名	1468ECEB9 / 1468E6109
+MapSubsystem	0x2A8	CurrentMapID	FName	原生推定	1468e9080 146900ed0
+MapSubsystem	0x2B0	CurrentMapLayer	int32	原生推定	1468e9190 146900ed0
+MapWidgetBase	0x480	MapInputProcessor	ptr	原生推定	146a23f50 146a2e6e0
+MapWidgetBase	0x488	InputProcessorRefController	ptr	原生推定	146a23f50 146a2e6e0
+MaskData	0x8	MaskID	FName	PE 属性描述，大小 0x68 对齐 8	0x14C162CB8 / RVA 0xC162CB8
+MaskData	0x10	MaskLocation	Vector，24 字节	PE 属性描述，大小 0x68 对齐 8	0x14C162CF0 / RVA 0xC162CF0
+MaskData	0x28	MaskTexture	软引用，具体纹理类待核	PE 属性描述，大小 0x68 对齐 8	0x14C162D30 / RVA 0xC162D30
+MaskData	0x50	MapLayer	int32	PE 属性描述，大小 0x68 对齐 8	0x14C162D70 / RVA 0xC162D70
+MaskData	0x54	MapID	FName	PE 属性描述，大小 0x68 对齐 8	0x14C162DA8 / RVA 0xC162DA8
+MaskData	0x5C	LevelName	FName	PE 属性描述，大小 0x68 对齐 8	0x14C162DE0 / RVA 0xC162DE0
+PBZNarrativeComponent	0x2C8	登记和标签回调开关	1 字节	原生推定，非反射字段名	1467C0E4C / 1467CAF3E / 1467D5A13
+PBZNarrativeComponent	0x2C9	首次读分区条件	1 字节	原生推定，非反射字段名	1467C0CC0
+PBZNarrativeComponent	0x3D8	TrackedMapLockMapID	FName	既有字段	刷新委托与调用
+PBZNarrativeComponent	0x3E0	TrackedMapLockGuid	FString	既有字段	刷新委托与调用
+PBZNarrativeComponent	0x3F8	CurrentTrackedQuest	Quest*	既有字段	刷新委托与调用
+PBZNarrativeComponent	0x400	TrackedQuestPath	SoftClass<Quest>	既有字段	刷新委托与调用
+PBZNarrativeComponent	0x480	待跳上下文记录时间	8 字节，有符号差值用于超时	原生推定，非反射字段名	1467D85CB / 1467D864B / 1467CA0A6
+PBZNarrativeComponent	0x4E2	bTrackingRefreshScheduled	byte	原生推定	1467d5e20 1467c3bd0
+PBZQuestBranch	0x1A8	BelongToWorld	Name	既有字段	刷新委托与调用
+PBZQuestBranch	0x218	Location	Vector	既有字段	刷新委托与调用
+PBZRestoreCoordinator	0x48	恢复回调重入检查	1 字节	原生推定，非反射字段名	1468C8BA0 / 1468C5C50 / 1468C8200
+PBZSaveLoadSubsystem	0x60	ListenerEntries	TArray	原生推定	146b765e0 146b765c8 146b7665d
+PBZSaveLoadSubsystem	0x3F0	SnapshotPolicyEnabled	uint8	原生推定	146b8043e 146b7613f 146b71046
+PBZSaveLoadSubsystem	0x3F4	DispatchDepth	int32	原生推定	146b803c8 146b6dac7 146b765a2 146b665a3
+Quest	0x50	Branches	Array	既有字段	刷新委托与调用
+Quest	0x68	QuestCompletion	Enum	既有字段	刷新委托与调用
+SubMapMesh	0x0	锚点容器	数组线索	原生推定，非反射字段名	1468ECC80 / 1468E6090
+SubMapMesh	0x18	顶点索引容器	数组线索	原生推定，非反射字段名	1468ECC80 / 146900FB0
+SubMapMesh	0x28	BVH 输出区	嵌入存储线索	原生推定，非反射字段名	146900FB0 / 1460F8810

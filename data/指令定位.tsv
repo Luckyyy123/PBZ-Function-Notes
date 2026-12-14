@@ -1,0 +1,3 @@
+分类	名称	指令VA	指令RVA	所属函数VA	所属函数RVA	说明
+控件与生命周期	保留渲染请求置位	0x1439417D0	0x39417D0	0x1438F28B0	0x38F28B0	将底层实例 +0x474 写为 1，随后把 +0x268 子对象传给 14171B080。RequestRender 和 SetRetainRendering 的开关路径有别。
+切页与输入	系统页面弹出委托	0x146A144D0	0x6A144D0	0x146A142E0	0x6A142E0	直接取 +0x370 PopScreenWidgetDelegate，尾跳到 1438693F0 分派。这里的 +0x370 属于 PBZSystemWidgetBase，和另一页面类型同偏移的池分开。
